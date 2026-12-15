@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conversor de recetas</title>
+  <link rel="stylesheet" href="index.css">
+</head>
+
+<body>
+  <div class="container">
+    <h1>Conversor de Recetas</h1>
+    <nav class="app-nav" aria-label="Secciones">
+      <a href="#catalogo">Cat&aacute;logo</a>
+      <a href="#conversor">Conversor manual</a>
+    </nav>
+
+    <section id="catalogo" class="catalog-section" aria-labelledby="catalogTitle">
+      <h2 id="catalogTitle">Cat&aacute;logo de recetas</h2>
+      <label for="recipeSearch">Buscar receta</label>
+      <input type="search" id="recipeSearch" placeholder="Ejemplo: lentejas, pollo, carbonada">
+      <p id="catalogStatus" class="help-text" role="status" aria-live="polite">Cargando recetas...</p>
+      <div id="recipeList" class="recipe-list"></div>
+
+      <article id="recipeDetail" class="recipe-detail" hidden aria-live="polite">
+        <button id="closeRecipeDetail" class="secondary-button" type="button">Volver al cat&aacute;logo</button>
+        <h2 id="recipeDetailTitle"></h2>
+        <p id="recipeDescription"></p>
+        <div class="recipe-controls">
+          <div>
+            <label for="catalogSystem">Sistema de medidas:</label>
+            <select id="catalogSystem">
+              <option value="metric">M&eacute;trico (Chile)</option>
+              <option value="american">Americano</option>
+              <option value="british">Brit&aacute;nico</option>
+            </select>
+          </div>
+          <div>
+            <label for="catalogServings">Porciones:</label>
+            <input type="number" id="catalogServings" min="1" step="1" inputmode="numeric">
+          </div>
+        </div>
+        <p id="recipeMeta" class="help-text"></p>
+        <section aria-labelledby="ingredientsTitle">
+          <h3 id="ingredientsTitle">Ingredientes</h3>
+          <div id="recipeIngredients"></div>
+        </section>
+        <section aria-labelledby="stepsTitle">
+          <h3 id="stepsTitle">Preparaci&oacute;n</h3>
+          <ol id="recipeSteps"></ol>
+        </section>
+        <section id="recipeNotesSection" aria-labelledby="notesTitle" hidden>
+          <h3 id="notesTitle">Notas y alternativas</h3>
+          <p id="recipeNotes"></p>
+        </section>
+        <section id="recipePresentationSection" aria-labelledby="presentationTitle" hidden>
+          <h3 id="presentationTitle">Presentaci&oacute;n</h3>
+          <p id="recipePresentation"></p>
+        </section>
+      </article>
+    </section>
+
+    <section id="conversor" aria-labelledby="converterTitle">
+    <h2 id="converterTitle">Conversor manual</h2>
+    <form id="recipeForm">
+      <div class="input-group">
+        <label for="metricSystem">Sistema de medidas:</label>
+        <select id="metricSystem" required>
+          <option value="metric">M&eacute;trico (Chile)</option>
+          <option value="american">Americano</option>
+          <option value="british">Brit&aacute;nico</option>
+        </select>
+        <p class="help-text" id="systemHelp">Las cantidades se convierten solo entre unidades de la misma clase: masa, volumen o unidades.</p>
+      </div>
+
+      <div class="input-group">
+        <label for="ingredients">Ingredientes (uno por l&iacute;nea, formato: Cantidad Unidad Ingrediente):</label>
+        <textarea id="ingredients" rows="5" required
+          aria-describedby="ingredientsHelp"
+          placeholder="Ejemplo:&#10;2 tazas harina&#10;1 cdta sal&#10;3 cda azucar&#10;a gusto pimienta"></textarea>
+        <p class="help-text" id="ingredientsHelp">Admite fracciones como 1/2 o 1 1/2. “A gusto” y “cantidad necesaria” se conservan sin escalar.</p>
+      </div>
+
+      <div class="input-group">
+        <label for="originalServings">Porciones Originales:</label>
+        <input type="number" id="originalServings" required min="0.01" step="any" inputmode="decimal">
+      </div>
+
+      <div class="input-group">
+        <label for="desiredServings">Porciones Deseadas:</label>
+        <input type="number" id="desiredServings" required min="0.01" step="any" inputmode="decimal">
+      </div>
+
+      <button type="submit">Convertir Receta</button>
+    </form>
+
+    <div id="result" role="status" aria-live="polite" aria-atomic="false"></div>
+    </section>
+  </div>
+  <script src="index.js"></script>
+  <script src="catalog.js"></script>
+</body>
+
+</html>
