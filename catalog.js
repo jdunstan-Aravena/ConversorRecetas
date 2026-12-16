@@ -3,6 +3,7 @@
 const recipeConverter = typeof require !== 'undefined'
   ? require('./index.js')
   : window.RecipeConverter;
+const STEP_DURATION_PATTERN = /\b\d+\s*(?:a|[-–])\s*\d+\s*(?:min|minutos)\b|\b\d+\s*(?:min|minutos)\b/i;
 
 function validateCatalogData(data) {
   const collectionNames = ['recetas', 'ingredientes', 'receta_ingredientes', 'pasos_preparacion'];
@@ -86,6 +87,25 @@ function createElement(tagName, text, className) {
   return element;
 }
 
+function getRecipeImageData(recipe, pageUrl) {
+  if (typeof recipe.imagen_url !== 'string' || !recipe.imagen_url.trim()) return null;
+
+  const page = new URL(pageUrl);
+  let image;
+  try {
+    image = new URL(recipe.imagen_url, page);
+  } catch (error) {
+    if (error instanceof TypeError) return null;
+    throw error;
+  }
+  if (!['http:', 'https:'].includes(page.protocol) || image.origin !== page.origin) return null;
+
+  return {
+    src: image.href,
+    alt: `Fotografía del plato: ${recipe.titulo}`
+  };
+}
+
 function appendIngredientGroups(container, ingredients) {
   const groups = new Map();
 
@@ -127,6 +147,9 @@ function initializeCatalog() {
     detail: document.getElementById('recipeDetail'),
     title: document.getElementById('recipeDetailTitle'),
     description: document.getElementById('recipeDescription'),
+    visual: document.getElementById('recipeVisual'),
+    image: document.getElementById('recipeImage'),
+    visualPlaceholder: document.getElementById('recipeVisualPlaceholder'),
     meta: document.getElementById('recipeMeta'),
     system: document.getElementById('catalogSystem'),
     servings: document.getElementById('catalogServings'),
@@ -155,7 +178,11 @@ function initializeCatalog() {
       card.append(
         createElement('h3', recipe.titulo),
         createElement('p', recipe.descripcion),
-        createElement('p', `${recipe.porciones_base} porciones · ${recipe.categoria}`, 'help-text')
+        createElement('p', [
+          `${recipe.porciones_base} porciones`,
+          recipe.tiempo_coccion_min ? `Cocción de referencia: ${recipe.tiempo_coccion_min} min` : null,
+          recipe.categoria
+        ].filter(Boolean).join(' · '), 'help-text')
       );
 
       const button = createElement('button', 'Ver receta');
@@ -185,17 +212,40 @@ function initializeCatalog() {
 
     elements.steps.replaceChildren();
     steps.forEach(step => {
-      const duration = step.duracion_min === null
-        ? ''
-        : ` (${step.duracion_min} min)`;
-      elements.steps.append(createElement('li', `${step.instruccion}${duration}`));
+      const stepItem = createElement('li');
+      stepItem.append(createElement('span', step.instruccion));
+      const hasDurationInInstruction = STEP_DURATION_PATTERN.test(step.instruccion);
+      if (Number.isFinite(step.duracion_min) && !hasDurationInInstruction) {
+        stepItem.append(createElement('span', `${step.duracion_min} min`, 'step-duration'));
+      }
+      elements.steps.append(stepItem);
     });
 
     elements.notesSection.hidden = !selectedRecipe.notas_chef;
     elements.notes.textContent = selectedRecipe.notas_chef || '';
     elements.presentationSection.hidden = !selectedRecipe.presentacion;
     elements.presentation.textContent = selectedRecipe.presentacion || '';
-    elements.meta.textContent = `Receta base para ${selectedRecipe.porciones_base} porciones.`;
+    const times = [
+      selectedRecipe.tiempo_prep_min ? `Preparación: ${selectedRecipe.tiempo_prep_min} min` : null,
+      selectedRecipe.tiempo_coccion_min ? `Cocción de referencia: ${selectedRecipe.tiempo_coccion_min} min` : null
+    ].filter(Boolean);
+    elements.meta.textContent = [
+      `Receta base para ${selectedRecipe.porciones_base} porciones.`,
+      ...times
+    ].join(' ');
+
+    const imageData = getRecipeImageData(selectedRecipe, document.baseURI);
+    elements.visual.hidden = !imageData;
+    elements.visualPlaceholder.hidden = Boolean(imageData);
+    if (imageData) {
+      elements.image.src = imageData.src;
+      elements.image.alt = imageData.alt;
+      elements.image.loading = 'lazy';
+      elements.image.decoding = 'async';
+    } else {
+      elements.image.removeAttribute('src');
+      elements.image.alt = '';
+    }
   }
 
   function openRecipe(recipe) {
@@ -222,6 +272,11 @@ function initializeCatalog() {
     elements.search.disabled = false;
     elements.search.focus();
   });
+  elements.image.addEventListener('error', () => {
+    elements.visual.hidden = true;
+    elements.visualPlaceholder.hidden = false;
+    elements.image.removeAttribute('src');
+  });
 
   fetch('recetas.json')
     .then(response => {
@@ -247,6 +302,7 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     validateCatalogData,
     searchRecipes,
-    scaleCatalogIngredients
+    scaleCatalogIngredients,
+    getRecipeImageData
   };
 }

@@ -11,7 +11,8 @@ const fs = require('node:fs');
 const {
   validateCatalogData,
   searchRecipes,
-  scaleCatalogIngredients
+  scaleCatalogIngredients,
+  getRecipeImageData
 } = require('./catalog.js');
 
 const catalogData = JSON.parse(fs.readFileSync('./recetas.json', 'utf8'));
@@ -159,6 +160,76 @@ test('carga el catálogo con el esquema esperado', () => {
   assert.doesNotThrow(() => validateCatalogData(catalogData));
   assert.equal(catalogData.recetas.length, 5);
   assert.equal(catalogData.pasos_preparacion.length, 35);
+});
+
+test('incluye instrucciones para principiantes en todo el catálogo', () => {
+  const stepsByRecipe = new Map(
+    catalogData.recetas.map(recipe => [
+      recipe.recipe_id,
+      catalogData.pasos_preparacion
+        .filter(step => step.recipe_id === recipe.recipe_id)
+        .sort((a, b) => a.numero_paso - b.numero_paso)
+        .map(step => step.instruccion)
+        .join(' ')
+    ])
+  );
+
+  assert.equal(stepsByRecipe.size, 5);
+  assert.match(stepsByRecipe.get('cazuela-pollo'), /brunoise \(cubitos pequeños y parejos\)/i);
+  assert.match(stepsByRecipe.get('cazuela-pollo'), /lava el cilantro y sécalo/i);
+  assert.match(stepsByRecipe.get('porotos-con-riendas'), /al menos 20 minutos.*poroto.*tierno/i);
+  assert.match(stepsByRecipe.get('carbonada'), /la receta no especifica cuánto/i);
+  assert.match(stepsByRecipe.get('pollo-al-jugo'), /sin humear/i);
+  assert.match(stepsByRecipe.get('lentejas'), /aproximadamente 40 minutos/i);
+  assert.match(
+    catalogData.recetas.find(recipe => recipe.recipe_id === 'carbonada').notas_chef,
+    /mezcla seca de verduras y aliños.*pendiente de confirmar/i
+  );
+  assert.ok([...stepsByRecipe.values()].every(instructions => instructions.length > 300));
+});
+
+test('muestra los tiempos y porciones base entregados para el catálogo', () => {
+  const expected = {
+    'cazuela-pollo': [6, 45],
+    'porotos-con-riendas': [5, 60],
+    'carbonada': [4, 40],
+    'lentejas': [4, 40],
+    'pollo-al-jugo': [4, 55]
+  };
+
+  Object.entries(expected).forEach(([recipeId, [servings, minutes]]) => {
+    const recipe = catalogData.recetas.find(item => item.recipe_id === recipeId);
+    assert.equal(recipe.porciones_base, servings, recipeId);
+    assert.equal(recipe.tiempo_coccion_min, minutes, recipeId);
+  });
+
+  assert.equal(
+    catalogData.recetas.some(recipe => recipe.titulo.normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase() === 'charquican'),
+    false
+  );
+});
+
+test('la fotografía es opcional, descriptiva y solo acepta recursos del mismo sitio', () => {
+  const recipe = catalogData.recetas.find(item => item.recipe_id === 'cazuela-pollo');
+  const pageUrl = 'https://recetas.example/index.html';
+
+  assert.equal(getRecipeImageData(recipe, pageUrl), null);
+  assert.deepEqual(
+    getRecipeImageData({
+      ...recipe,
+      imagen_url: '/fotos/cazuela.webp'
+    }, pageUrl),
+    {
+      src: 'https://recetas.example/fotos/cazuela.webp',
+      alt: 'Fotografía del plato: Cazuela de pollo'
+    }
+  );
+  assert.equal(
+    getRecipeImageData({ ...recipe, imagen_url: 'https://otro-sitio.example/foto.jpg' }, pageUrl),
+    null
+  );
 });
 
 test('busca recetas por título, descripción o categoría', () => {

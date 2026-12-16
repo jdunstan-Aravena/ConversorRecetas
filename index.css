@@ -65,7 +65,7 @@ h4 {
 }
 
 h1 {
-  margin: 0 0 0.35rem;
+  margin: 0;
   font-family: Georgia, "Times New Roman", serif;
   font-size: clamp(2.25rem, 6vw, 4.25rem);
   font-weight: 600;
@@ -81,6 +81,26 @@ h1::after {
   border-radius: 999px;
   background: linear-gradient(90deg, var(--accent), #edb28e);
   content: "";
+}
+
+.app-header {
+  text-align: center;
+}
+
+.brand-kicker {
+  margin: 0 0 0.35rem;
+  color: var(--brand);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.app-intro {
+  max-width: 42rem;
+  margin: 0.8rem auto 0;
+  color: var(--ink-soft);
+  font-size: 1.05rem;
 }
 
 h2 {
@@ -310,6 +330,49 @@ textarea:focus-visible {
   font-size: 1.05rem;
 }
 
+.recipe-visual-placeholder,
+.recipe-visual {
+  display: flex;
+  min-height: 150px;
+  margin: 0 0 1.5rem;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid rgba(49, 93, 71, 0.14);
+  border-radius: 16px;
+  background:
+    linear-gradient(115deg, rgba(217, 119, 69, 0.1), transparent 58%),
+    #f5f3e9;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.visual-eyebrow {
+  color: var(--brand);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.visual-placeholder-label {
+  color: var(--ink-soft);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.15rem, 3vw, 1.5rem);
+}
+
+.recipe-visual img {
+  display: block;
+  width: 100%;
+  max-height: 360px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.recipe-visual[hidden],
+.recipe-visual-placeholder[hidden] {
+  display: none;
+}
+
 .recipe-controls {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -383,6 +446,17 @@ textarea:focus-visible {
   border-radius: 12px;
   background: #fcfcf8;
   counter-increment: preparation-step;
+}
+
+.step-duration {
+  display: inline-flex;
+  margin: 0.65rem 0 0;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: #e9eee7;
+  color: var(--brand-dark);
+  font-size: 0.85rem;
+  font-weight: 700;
 }
 
 #recipeSteps li::before {

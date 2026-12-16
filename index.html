@@ -4,13 +4,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Conversor de recetas</title>
+  <title>Recetario de casa | Conversor de recetas</title>
   <link rel="stylesheet" href="index.css">
 </head>
 
 <body>
   <div class="container">
-    <h1>Conversor de Recetas</h1>
+    <header class="app-header">
+      <p class="brand-kicker">Cocina chilena, paso a paso</p>
+      <h1>Recetario de casa</h1>
+      <p class="app-intro">Recetas de todos los días, con instrucciones claras para cocinar a tu ritmo.</p>
+    </header>
     <nav class="app-nav" aria-label="Secciones">
       <a href="#catalogo">Cat&aacute;logo</a>
       <a href="#conversor">Conversor manual</a>
@@ -25,6 +29,13 @@
 
       <article id="recipeDetail" class="recipe-detail" hidden aria-live="polite">
         <button id="closeRecipeDetail" class="secondary-button" type="button">Volver al cat&aacute;logo</button>
+        <div id="recipeVisualPlaceholder" class="recipe-visual-placeholder" aria-label="Fotografía no disponible">
+          <span class="visual-eyebrow">Recetario chileno · cocina de casa</span>
+          <span class="visual-placeholder-label">Fotografía de referencia no disponible</span>
+        </div>
+        <figure id="recipeVisual" class="recipe-visual" hidden>
+          <img id="recipeImage" alt="" loading="lazy" decoding="async">
+        </figure>
         <h2 id="recipeDetailTitle"></h2>
         <p id="recipeDescription"></p>
         <div class="recipe-controls">
